@@ -43,6 +43,17 @@ services:
           --http.api=eth,net,web3,debug,txpool \
           --miner.gasprice=1000000 \
           --gcmode=archive
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          wget -q -T 5 -O - --header='Content-Type: application/json'
+          --post-data='{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}'
+          http://127.0.0.1:8545 | grep -q '"result"'
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
   explorer-backend:
     extra_hosts:
       - 'host.docker.internal:host-gateway'
@@ -68,6 +79,18 @@ services:
       - INDEXER_DISABLE_EMPTY_BLOCKS_SANITIZER=true
     depends_on:
       - ledger-node
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - '-fsS'
+        - '--max-time'
+        - '5'
+        - 'http://127.0.0.1:4000/api/health'
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
   explorer-frontend:
     build:
       context: ./frontend
@@ -82,5 +105,17 @@ services:
       - PORT=3000
     depends_on:
       - explorer-backend
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - '-fsS'
+        - '--max-time'
+        - '5'
+        - 'http://127.0.0.1/'
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
 volumes:
   ledger-data: null
