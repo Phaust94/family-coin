@@ -11,7 +11,7 @@ version: '3.8'
 # makes geth provision its own throwaway account and leaves the old key alone.
 services:
   ledger-node:
-    image: 'ethereum/client-go:v1.17.10'
+    image: 'ethereum/client-go:v1.17.11'
     container_name: family-ledger
     restart: always
     ports:
